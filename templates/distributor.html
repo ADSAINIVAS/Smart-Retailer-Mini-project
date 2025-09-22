@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Retailer - Distributor Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart Retailer Distributor Panel</h1>
+            <nav>
+                <a href="{{ url_for('distributor_panel') }}" class="active">Orders</a>
+                <a href="{{ url_for('home') }}">Logout</a>
+            </nav>
+        </header>
+        
+        <main>
+            <div class="orders-grid">
+                <h2>Purchase Orders</h2>
+                {% if orders %}
+                    <div class="orders">
+                        {% for order in orders %}
+                        <div class="order-card">
+                            <h3>Order #{{ order.id }}</h3>
+                            <p class="product">Product: {{ order.product.name }}</p>
+                            <p class="quantity">Quantity: {{ order.quantity }}</p>
+                            <p class="status">Status: {{ order.status }}</p>
+                            <p class="date">Date: {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <div class="actions">
+                                {% if order.status == 'Pending' %}
+                                    <a href="{{ url_for('approve_order', order_id=order.id) }}" class="btn btn-primary">Approve</a>
+                                {% else %}
+                                    <span class="btn btn-disabled">{{ order.status }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No purchase orders available.</p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html> 

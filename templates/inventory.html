@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Retailer - Inventory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart Retailer Inventory</h1>
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('inventory') }}" class="active">Inventory</a>
+                <a href="{{ url_for('home') }}">Logout</a>
+            </nav>
+        </header>
+        
+        <main>
+            <div class="inventory-grid">
+                <h2>Inventory Management</h2>
+                {% if products %}
+                    <div class="products">
+                        {% for product in products %}
+                        <div class="product-card">
+                            <h3>{{ product.name }}</h3>
+                            <p class="price">${{ "%.2f"|format(product.price) }}</p>
+                            <p class="quantity">Quantity: {{ product.quantity }}</p>
+                            <p class="category">{{ product.category }}</p>
+                            <div class="actions">
+                                {% if product.quantity > 0 %}
+                                    <a href="{{ url_for('sell', id=product.id) }}" class="btn btn-primary">Sell 1</a>
+                                {% else %}
+                                    <span class="btn btn-disabled">Out of Stock</span>
+                                {% endif %}
+                                <a href="{{ url_for('order_product', product_id=product.id) }}" class="btn btn-secondary">Order More</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No products in inventory.</p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html> 
