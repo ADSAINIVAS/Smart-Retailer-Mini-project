@@ -7,42 +7,233 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>Smart Retailer</h1>
+                    <span class="tagline">Distributor Panel</span>
+                </div>
+                
+                <nav class="dashboard-nav">
+                    <a href="{{ url_for('distributor_panel') }}" class="active">Orders</a>
+                    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
     <div class="container">
-        <header>
-            <h1>Smart Retailer Distributor Panel</h1>
-            <nav>
-                <a href="{{ url_for('distributor_panel') }}" class="active">Orders</a>
-                <a href="{{ url_for('home') }}">Logout</a>
-            </nav>
-        </header>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
         
-        <main>
-            <div class="orders-grid">
-                <h2>Purchase Orders</h2>
-                {% if orders %}
-                    <div class="orders">
-                        {% for order in orders %}
-                        <div class="order-card">
-                            <h3>Order #{{ order.id }}</h3>
-                            <p class="product">Product: {{ order.product.name }}</p>
-                            <p class="quantity">Quantity: {{ order.quantity }}</p>
-                            <p class="status">Status: {{ order.status }}</p>
-                            <p class="date">Date: {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
-                            <div class="actions">
-                                {% if order.status == 'Pending' %}
-                                    <a href="{{ url_for('approve_order', order_id=order.id) }}" class="btn btn-primary">Approve</a>
-                                {% else %}
-                                    <span class="btn btn-disabled">{{ order.status }}</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>🚚 Distributor Panel</h1>
+                <p>Manage purchase orders and fulfill retailer requests efficiently</p>
+            </div>
+            <div class="page-actions">
+                <button class="btn btn-outline" onclick="refreshData()">
+                    <span>🔄</span> Refresh Orders
+                </button>
+            </div>
+        </div>
+
+        <!-- Order Statistics -->
+        <div class="distributor-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <h3>{{ orders|length }}</h3>
+                    <p>Total Orders</p>
+                    <span class="stat-change neutral">{{ orders|length }} orders received</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <h3>{{ orders|selectattr('status', 'eq', 'Pending')|list|length }}</h3>
+                    <p>Pending Orders</p>
+                    <span class="stat-change negative">Needs approval</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>{{ orders|selectattr('status', 'eq', 'Approved')|list|length }}</h3>
+                    <p>Approved Orders</p>
+                    <span class="stat-change positive">Fulfilled</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <h3>{{ orders|sum(attribute='quantity') }}</h3>
+                    <p>Total Units</p>
+                    <span class="stat-change neutral">Items to supply</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2>🚀 Quick Actions</h2>
+            <div class="actions-grid">
+                <a href="#pending" class="action-card">
+                    <div class="action-icon">⏳</div>
+                    <h3>Review Pending</h3>
+                    <p>Review and approve pending orders</p>
+                </a>
+                <a href="#approved" class="action-card">
+                    <div class="action-icon">✅</div>
+                    <h3>View Approved</h3>
+                    <p>Check approved orders and fulfillment</p>
+                </a>
+                <a href="#analytics" class="action-card">
+                    <div class="action-icon">📊</div>
+                    <h3>Order Analytics</h3>
+                    <p>View order trends and performance</p>
+                </a>
+                <a href="#inventory" class="action-card">
+                    <div class="action-icon">📦</div>
+                    <h3>Stock Management</h3>
+                    <p>Manage your inventory levels</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Pending Orders Alert -->
+        {% set pending_orders = orders|selectattr('status', 'eq', 'Pending')|list %}
+        {% if pending_orders %}
+        <div class="alert-section">
+            <h2>⏳ Pending Orders Require Attention</h2>
+            <div class="alert-cards">
+                {% for order in pending_orders %}
+                {% if loop.index <= 3 %}
+                <div class="alert-card">
+                    <div class="alert-icon">⏳</div>
+                    <div class="alert-content">
+                        <h4>Order #{{ order.id }} - {{ order.product.name }}</h4>
+                        <p>{{ order.quantity }} units requested</p>
+                        <a href="{{ url_for('approve_order', order_id=order.id) }}" class="btn btn-small btn-primary">Review & Approve</a>
                     </div>
-                {% else %}
-                    <p>No purchase orders available.</p>
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% if pending_orders|length > 3 %}
+                <div class="alert-card more-alerts">
+                    <div class="alert-icon">📋</div>
+                    <div class="alert-content">
+                        <h4>+{{ pending_orders|length - 3 }} more orders</h4>
+                        <p>Need review</p>
+                        <a href="#pending" class="btn btn-small btn-secondary">View All</a>
+                    </div>
+                </div>
                 {% endif %}
             </div>
+        </div>
+        {% endif %}
+
+        <!-- Orders Grid -->
+        <main class="distributor-main">
+            <div class="section-header">
+                <h2>📋 All Purchase Orders</h2>
+                <p>Manage and track all retailer purchase requests</p>
+            </div>
+            
+            {% if orders %}
+                <div class="orders-grid" id="ordersGrid">
+                    {% for order in orders %}
+                    <div class="order-card" data-status="{{ order.status }}">
+                        <div class="order-header">
+                            <div class="order-badge {{ 'pending' if order.status == 'Pending' else 'approved' }}">
+                                {{ order.status }}
+                            </div>
+                            <div class="order-id">#{{ order.id }}</div>
+                        </div>
+                        
+                        <div class="order-content">
+                            <h3 class="product-name">{{ order.product.name }}</h3>
+                            <div class="product-category">{{ order.product.category }}</div>
+                            
+                            <div class="order-details">
+                                <div class="detail-row">
+                                    <span class="detail-label">Quantity:</span>
+                                    <span class="detail-value">{{ order.quantity }} units</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Product Price:</span>
+                                    <span class="detail-value">₹{{ "%.2f"|format(order.product.price) }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Total Value:</span>
+                                    <span class="detail-value total-value">₹{{ "%.2f"|format(order.product.price * order.quantity) }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="order-meta">
+                                <div class="order-date">
+                                    <span class="date-label">Ordered:</span>
+                                    <span class="date-value">{{ order.created_at.strftime('%b %d, %Y at %I:%M %p') if order.created_at else 'N/A' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            {% if order.status == 'Pending' %}
+                                <a href="{{ url_for('approve_order', order_id=order.id) }}" class="btn btn-primary btn-approve">
+                                    <span>✅</span> Approve Order
+                                </a>
+                                <button class="btn btn-outline btn-details" onclick="showOrderDetails({{ order.id }})">
+                                    <span>📋</span> Details
+                                </button>
+                            {% else %}
+                                <div class="approved-status">
+                                    <span class="status-icon">✅</span>
+                                    <span class="status-text">Order Approved</span>
+                                </div>
+                                <button class="btn btn-outline btn-details" onclick="showOrderDetails({{ order.id }})">
+                                    <span>📋</span> Details
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <h3>No Purchase Orders</h3>
+                    <p>No retailer orders have been placed yet. Orders will appear here when retailers request products.</p>
+                </div>
+            {% endif %}
         </main>
     </div>
+
+    <script>
+        function refreshData() {
+            location.reload();
+        }
+        
+        function showOrderDetails(orderId) {
+            alert('Order details for Order #' + orderId + ' will be implemented in a future update.');
+        }
+        
+        // Add fade-in animation for cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.stat-card, .action-card, .order-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('fade-in');
+            });
+        });
+    </script>
 </body>
 </html> 

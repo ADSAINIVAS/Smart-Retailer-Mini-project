@@ -7,38 +7,224 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Smart Retailer Dashboard</h1>
-            <nav>
-                <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
-                <a href="{{ url_for('inventory') }}">Inventory</a>
-                <a href="{{ url_for('home') }}">Logout</a>
-            </nav>
-        </header>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>Smart Retailer</h1>
+                    <span class="tagline">Dashboard</span>
+                </div>
+                
+                <nav class="dashboard-nav">
+                    <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+                    <a href="{{ url_for('inventory') }}">Inventory</a>
+                    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+                </nav>
+            </div>
+        </div>
+    </header>
         
-        <main>
-            <div class="products-grid">
-                <h2>Products</h2>
-                {% if products %}
-                    <div class="products">
-                        {% for product in products %}
-                        <div class="product-card">
-                            <h3>{{ product.name }}</h3>
-                            <p class="price">${{ "%.2f"|format(product.price) }}</p>
-                            <p class="quantity">Quantity: {{ product.quantity }}</p>
-                            <p class="category">{{ product.category }}</p>
-                            <div class="actions">
-                                <a href="{{ url_for('order_product', product_id=product.id) }}" class="btn btn-secondary">Order More</a>
-                            </div>
-                        </div>
-                        {% endfor %}
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>📊 Dashboard</h1>
+                <p>Welcome back! Here's an overview of your retail business performance</p>
+            </div>
+            <div class="page-actions">
+                <a href="{{ url_for('inventory') }}" class="btn btn-primary">
+                    <span>📦</span> View Inventory
+                </a>
+                <button class="btn btn-outline" onclick="refreshData()">
+                    <span>🔄</span> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Business Stats -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <h3>{{ products|length }}</h3>
+                    <p>Total Products</p>
+                    <span class="stat-change positive">+{{ products|length }} this month</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h3>₹{{ "%.0f"|format(products|sum(attribute='price') * products|sum(attribute='quantity')) }}</h3>
+                    <p>Inventory Value</p>
+                    <span class="stat-change positive">+12% vs last month</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-info">
+                    <h3>{{ products|selectattr('quantity', 'gt', 0)|list|length }}</h3>
+                    <p>In Stock Items</p>
+                    <span class="stat-change neutral">{{ "%.1f"|format((products|selectattr('quantity', 'gt', 0)|list|length / products|length * 100) if products|length > 0 else 0) }}% availability</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-info">
+                    <h3>{{ products|selectattr('quantity', 'eq', 0)|list|length }}</h3>
+                    <p>Out of Stock</p>
+                    <span class="stat-change negative">Needs attention</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2>🚀 Quick Actions</h2>
+            <div class="actions-grid">
+                <a href="{{ url_for('inventory') }}" class="action-card">
+                    <div class="action-icon">📦</div>
+                    <h3>Manage Inventory</h3>
+                    <p>View and update your product stock levels</p>
+                </a>
+                <a href="{{ url_for('inventory') }}" class="action-card">
+                    <div class="action-icon">🛒</div>
+                    <h3>Process Sales</h3>
+                    <p>Sell products and update inventory</p>
+                </a>
+                <a href="#orders" class="action-card">
+                    <div class="action-icon">📋</div>
+                    <h3>Place Orders</h3>
+                    <p>Order more stock from distributors</p>
+                </a>
+                <a href="#analytics" class="action-card">
+                    <div class="action-icon">📊</div>
+                    <h3>View Analytics</h3>
+                    <p>Track your business performance</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        {% set low_stock_products = products|selectattr('quantity', 'le', 5)|selectattr('quantity', 'gt', 0)|list %}
+        {% if low_stock_products %}
+        <div class="alert-section">
+            <h2>⚠️ Low Stock Alert</h2>
+            <div class="alert-cards">
+                {% for product in low_stock_products %}
+                {% if loop.index <= 3 %}
+                <div class="alert-card">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <h4>{{ product.name }}</h4>
+                        <p>Only {{ product.quantity }} units remaining</p>
+                        <a href="{{ url_for('order_product', product_id=product.id) }}" class="btn btn-small btn-primary">Order Now</a>
                     </div>
-                {% else %}
-                    <p>No products available.</p>
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% if low_stock_products|length > 3 %}
+                <div class="alert-card more-alerts">
+                    <div class="alert-icon">📋</div>
+                    <div class="alert-content">
+                        <h4>+{{ low_stock_products|length - 3 }} more items</h4>
+                        <p>Need restocking</p>
+                        <a href="{{ url_for('inventory') }}" class="btn btn-small btn-secondary">View All</a>
+                    </div>
+                </div>
                 {% endif %}
             </div>
-        </main>
+        </div>
+        {% endif %}
+
+        <!-- Top Products -->
+        <div class="top-products">
+            <h2>🏆 Top Products by Value</h2>
+            <div class="products-grid">
+                {% for product in products|sort(attribute='price', reverse=true) %}
+                {% if loop.index <= 6 %}
+                        <div class="product-card">
+                    <div class="product-header">
+                        <div class="product-badge {{ 'in-stock' if product.quantity > 0 else 'out-of-stock' }}">
+                            {{ 'In Stock' if product.quantity > 0 else 'Out of Stock' }}
+                        </div>
+                        <div class="product-rank">#{{ loop.index }}</div>
+                    </div>
+                    
+                    <div class="product-content">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+                        <div class="product-quantity">
+                            <span class="quantity-label">Stock:</span>
+                            <span class="quantity-value">{{ product.quantity }} units</span>
+                        </div>
+                        <div class="product-category">{{ product.category }}</div>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <a href="{{ url_for('order_product', product_id=product.id) }}" class="btn btn-secondary btn-full">
+                            <span>📋</span> Order More
+                        </a>
+                            </div>
+                        </div>
+                {% endif %}
+                        {% endfor %}
+                    </div>
+        </div>
+
+        <!-- Category Overview -->
+        <div class="category-overview">
+            <h2>📂 Category Overview</h2>
+            <div class="categories-grid">
+                {% set categories = products|map(attribute='category')|unique|list %}
+                {% for category in categories %}
+                {% if loop.index <= 6 %}
+                {% set category_products = products|selectattr('category', 'eq', category)|list %}
+                {% set category_value = category_products|sum(attribute='price') * category_products|sum(attribute='quantity') %}
+                <div class="category-card">
+                    <div class="category-icon">
+                        {% if category == 'Electronics' %}📱
+                        {% elif category == 'Fashion' %}👕
+                        {% elif category == 'Home & Kitchen' %}🏠
+                        {% elif category == 'Sports' %}⚽
+                        {% elif category == 'Books' %}📚
+                        {% elif category == 'Beauty' %}💄
+                        {% elif category == 'Health' %}💊
+                        {% else %}📦{% endif %}
+                    </div>
+                    <div class="category-info">
+                        <h3>{{ category }}</h3>
+                        <p>{{ category_products|length }} products</p>
+                        <span class="category-value">₹{{ "%.0f"|format(category_value) }}</span>
+                            </div>
+                        </div>
+                {% endif %}
+                        {% endfor %}
+                    </div>
+            </div>
     </div>
+
+    <script>
+        function refreshData() {
+            location.reload();
+        }
+        
+        // Add fade-in animation for cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.stat-card, .action-card, .product-card, .category-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('fade-in');
+            });
+        });
+    </script>
 </body>
 </html> 

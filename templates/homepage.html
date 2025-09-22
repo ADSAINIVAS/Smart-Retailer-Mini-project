@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Retailer - Intelligent Retail Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>Smart Retailer</h1>
+                    <span class="tagline">Intelligent Retail Management</span>
+                </div>
+                
+                <nav class="main-nav">
+                    <a href="#services">Services</a>
+                    <a href="#features">Features</a>
+                    <a href="#about">About</a>
+                    <a href="#contact">Contact</a>
+                </nav>
+                
+                <div class="header-actions">
+                    <a href="{{ url_for('login_page') }}" class="btn btn-outline">Login</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>We are India's leading <span class="highlight">Smart Retail Management</span> platform</h1>
+                    <p class="hero-description">Transform your retail business with our comprehensive inventory management, automated ordering, and intelligent analytics. Streamline operations and boost profitability with our integrated retail solutions.</p>
+                    <div class="hero-services">
+                        <span class="service-item">Inventory Management</span>
+                        <span class="service-separator">•</span>
+                        <span class="service-item">Automated Ordering</span>
+                        <span class="service-separator">•</span>
+                        <span class="service-item">Analytics Dashboard</span>
+                        <span class="service-separator">•</span>
+                        <span class="service-item">Supplier Integration</span>
+                        <span class="service-separator">•</span>
+                        <span class="service-item">Real-time Tracking</span>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">Start Free Trial</a>
+                        <a href="#demo" class="btn btn-outline btn-large">Watch Demo</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="dashboard-preview">
+                        <div class="preview-header">
+                            <div class="preview-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <span class="preview-title">Smart Retailer Dashboard</span>
+                        </div>
+                        <div class="preview-content">
+                            <div class="preview-card">
+                                <div class="card-header">
+                                    <h4>Inventory Overview</h4>
+                                </div>
+                                <div class="card-stats">
+                                    <div class="stat">
+                                        <span class="stat-number">42</span>
+                                        <span class="stat-label">Products</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-number">₹2.4M</span>
+                                        <span class="stat-label">Revenue</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-number">98%</span>
+                                        <span class="stat-label">Accuracy</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Services</h2>
+                <p>Comprehensive retail management solutions for modern businesses</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">📦</div>
+                    <h3>Inventory Management</h3>
+                    <p>Real-time tracking, automated reordering, and smart stock optimization for all your products.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">📊</div>
+                    <h3>Analytics & Reporting</h3>
+                    <p>Comprehensive insights into sales performance, trends, and business metrics.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🛒</div>
+                    <h3>Order Processing</h3>
+                    <p>Streamlined order management from placement to delivery with automated workflows.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🤝</div>
+                    <h3>Supplier Integration</h3>
+                    <p>Seamless connection with distributors and suppliers for efficient procurement.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">📱</div>
+                    <h3>Mobile Access</h3>
+                    <p>Manage your business on-the-go with our responsive mobile platform.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🔒</div>
+                    <h3>Secure & Reliable</h3>
+                    <p>Enterprise-grade security with 99.9% uptime guarantee for your business.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Why Choose Smart Retailer?</h2>
+                <p>Built for modern retail businesses seeking efficiency and growth</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-number">01</div>
+                    <h3>Intelligent Automation</h3>
+                    <p>Reduce manual work with smart algorithms that predict demand, optimize inventory, and automate reordering processes.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-number">02</div>
+                    <h3>Real-time Insights</h3>
+                    <p>Make data-driven decisions with live dashboards showing sales trends, inventory levels, and performance metrics.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-number">03</div>
+                    <h3>Scalable Platform</h3>
+                    <p>Grow your business without limits. Our platform scales from small shops to enterprise-level retail chains.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Active Retailers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">₹50M+</div>
+                    <div class="stat-label">Revenue Managed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">99.9%</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Support</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Ready to Transform Your Retail Business?</h2>
+                <p>Join hundreds of retailers who have streamlined their operations with Smart Retailer</p>
+                <div class="cta-actions">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">Get Started Free</a>
+                    <a href="#contact" class="btn btn-outline btn-large">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Smart Retailer</h3>
+                    <p>Intelligent retail management for modern businesses.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#careers">Careers</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#help">Help Center</a></li>
+                        <li><a href="#docs">Documentation</a></li>
+                        <li><a href="#api">API</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Smart Retailer. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

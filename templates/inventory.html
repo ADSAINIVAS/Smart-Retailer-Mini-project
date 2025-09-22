@@ -3,47 +3,186 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Retailer - Inventory</title>
+    <title>Smart Retailer - Inventory Management</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Smart Retailer Inventory</h1>
-            <nav>
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('inventory') }}" class="active">Inventory</a>
-                <a href="{{ url_for('home') }}">Logout</a>
-            </nav>
-        </header>
-        
-        <main>
-            <div class="inventory-grid">
-                <h2>Inventory Management</h2>
-                {% if products %}
-                    <div class="products">
-                        {% for product in products %}
-                        <div class="product-card">
-                            <h3>{{ product.name }}</h3>
-                            <p class="price">${{ "%.2f"|format(product.price) }}</p>
-                            <p class="quantity">Quantity: {{ product.quantity }}</p>
-                            <p class="category">{{ product.category }}</p>
-                            <div class="actions">
-                                {% if product.quantity > 0 %}
-                                    <a href="{{ url_for('sell', id=product.id) }}" class="btn btn-primary">Sell 1</a>
-                                {% else %}
-                                    <span class="btn btn-disabled">Out of Stock</span>
-                                {% endif %}
-                                <a href="{{ url_for('order_product', product_id=product.id) }}" class="btn btn-secondary">Order More</a>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p>No products in inventory.</p>
-                {% endif %}
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>Smart Retailer</h1>
+                    <span class="tagline">Inventory Management</span>
+                </div>
+                
+                <nav class="dashboard-nav">
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('inventory') }}" class="active">Inventory</a>
+                    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+                </nav>
             </div>
+        </div>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>📦 Inventory Management</h1>
+                <p>Manage your product inventory, track stock levels, and process sales</p>
+            </div>
+            <div class="page-actions">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search products..." onkeyup="filterProducts()">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="filter-dropdown">
+                    <select id="categoryFilter" onchange="filterProducts()">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Fashion">Fashion</option>
+                        <option value="Home & Kitchen">Home & Kitchen</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Books">Books</option>
+                        <option value="Beauty">Beauty</option>
+                        <option value="Health">Health</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Stats -->
+        <div class="inventory-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3>{{ products|length }}</h3>
+                    <p>Total Products</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <h3>{{ products|selectattr('quantity', 'gt', 0)|list|length }}</h3>
+                    <p>In Stock</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-info">
+                    <h3>{{ products|selectattr('quantity', 'eq', 0)|list|length }}</h3>
+                    <p>Out of Stock</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h3>₹{{ "%.2f"|format(products|sum(attribute='price') * products|sum(attribute='quantity')) }}</h3>
+                    <p>Total Value</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <main class="inventory-main">
+            {% if products %}
+                <div class="products-grid" id="productsGrid">
+                    {% for product in products %}
+                    <div class="product-card" data-category="{{ product.category }}" data-name="{{ product.name|lower }}">
+                        <div class="product-header">
+                            <div class="product-badge {{ 'in-stock' if product.quantity > 0 else 'out-of-stock' }}">
+                                {{ 'In Stock' if product.quantity > 0 else 'Out of Stock' }}
+                            </div>
+                            <div class="product-category">{{ product.category }}</div>
+                        </div>
+                        
+                        <div class="product-content">
+                            <h3 class="product-name">{{ product.name }}</h3>
+                            <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+                            
+                            <div class="product-quantity">
+                                <span class="quantity-label">Stock:</span>
+                                <span class="quantity-value {{ 'low-stock' if product.quantity <= 5 and product.quantity > 0 else '' }}">
+                                    {{ product.quantity }} units
+                                </span>
+                            </div>
+                            
+                            {% if product.quantity <= 5 and product.quantity > 0 %}
+                                <div class="low-stock-warning">⚠️ Low Stock Alert</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="product-actions">
+                            {% if product.quantity > 0 %}
+                                <a href="{{ url_for('sell', id=product.id) }}" class="btn btn-primary btn-sell">
+                                    <span>🛒</span> Sell 1 Unit
+                                </a>
+                            {% else %}
+                                <button class="btn btn-disabled" disabled>
+                                    <span>❌</span> Out of Stock
+                                </button>
+                            {% endif %}
+                            <a href="{{ url_for('order_product', product_id=product.id) }}" class="btn btn-secondary btn-order">
+                                <span>📋</span> Order More
+                            </a>
+                        </div>
+                        
+                        <div class="product-footer">
+                            <small class="product-date">Added: {{ product.created_at.strftime('%b %d, %Y') if product.created_at else 'N/A' }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h3>No Products in Inventory</h3>
+                    <p>Start by adding products to your inventory or contact your distributor to place orders.</p>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+                </div>
+            {% endif %}
         </main>
     </div>
+
+    <script>
+        function filterProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const products = document.querySelectorAll('.product-card');
+            
+            products.forEach(product => {
+                const productName = product.dataset.name;
+                const productCategory = product.dataset.category;
+                
+                const matchesSearch = productName.includes(searchTerm);
+                const matchesCategory = !categoryFilter || productCategory === categoryFilter;
+                
+                if (matchesSearch && matchesCategory) {
+                    product.style.display = 'block';
+                    product.style.animation = 'fadeIn 0.3s ease-in';
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+        }
+        
+        // Add fade-in animation for new products
+        document.addEventListener('DOMContentLoaded', function() {
+            const products = document.querySelectorAll('.product-card');
+            products.forEach((product, index) => {
+                product.style.animationDelay = `${index * 0.1}s`;
+                product.classList.add('fade-in');
+            });
+        });
+    </script>
 </body>
 </html> 
